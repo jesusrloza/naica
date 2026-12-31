@@ -1,0 +1,75 @@
+name: CI
+# En main y en los PR, solo Linux. Los tres sistemas, con un tag de versión o a mano: gh workflow run ci.yml
+# A mano, uno solo: gh workflow run ci.yml -f system=macos-latest
+# Cómo se publica una versión: RELEASING.md
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+    # GitHub no aplica este filtro a los tags.
+    paths-ignore: ['**.md', 'docs/**']
+  pull_request:
+    paths-ignore: ['**.md', 'docs/**']
+  workflow_dispatch:
+    inputs:
+      system:
+        description: Which system to test
+        type: choice
+        default: all
+        options: [all, ubuntu-latest, windows-latest, macos-latest]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}-${{ inputs.system }}
+  cancel-in-progress: true
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ inputs.system && inputs.system != 'all' && fromJSON(format('["{0}"]', inputs.system)) || fromJSON((github.event_name == 'workflow_dispatch' || github.ref_type == 'tag') && '["ubuntu-latest", "windows-latest", "macos-latest"]' || '["ubuntu-latest"]') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - if: github.ref_type == 'tag'
+        shell: bash
+        run: |
+          grep -qx "version = \"${GITHUB_REF_NAME#v}\"" Cargo.toml || { echo "::error::$GITHUB_REF_NAME no coincide con la versión de Cargo.toml"; exit 1; }
+      - run: rustup update stable --no-self-update && rustup default stable && rustup component add clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          # Lo compilado vale también si luego falla una prueba.
+          cache-on-failure: true
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      # Las pruebas de audio y vídeo usan ffmpeg de verdad.
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg xvfb libgl1-mesa-dri libegl1 libxkbcommon-x11-0
+      - if: runner.os == 'Windows'
+        # El paquete ffmpeg de Chocolatey es el reducido: no sabe crear AV1.
+        run: choco install ffmpeg-full -y --no-progress
+      - if: runner.os == 'macOS'
+        # El ffmpeg normal de Homebrew no sabe crear OGG.
+        run: brew install ffmpeg-full && echo "$(brew --prefix ffmpeg-full)/bin" >> "$GITHUB_PATH"
+      # Optimizadas: sin optimizar, dibujar el fondo tarda más de un minuto. Y el instalador aprovecha lo compilado.
+      - run: cargo test --locked --release
+      # El programa de verdad: que la ventana se abra y siga abierta.
+      - if: runner.os == 'Linux'
+        run: |
+          cargo build --locked --release
+          code=0; timeout 20 xvfb-run -a target/release/naica || code=$?
+          test $code = 124
+      # Y que se instale y se quite.
+      - if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          .\install.ps1
+          if (-not (Test-Path "$([Environment]::GetFolderPath('Programs'))\naica.lnk")) { throw 'sin acceso directo' }
+          .\uninstall.ps1
+          if (Test-Path "$env:USERPROFILE\.cargo\bin\naica.exe") { throw 'sigue instalado' }
+      - if: runner.os == 'macOS'
+        run: |
+          ./install.sh
+          test -x ~/.cargo/bin/naica
+          ./uninstall.sh
+          test ! -e ~/.cargo/bin/naica

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=naica
+Comment=Small tools for images, PDFs, text, sums, passwords and files
+Comment[es]=Herramientas pequeñas para imágenes, PDF, texto, cálculos, contraseñas y archivos
+Exec=naica %F
+Icon=naica
+Terminal=false
+Categories=Utility;
+Keywords=PDF;image;JSON;ZIP;convert;imagen;convertir;herramientas;
+StartupWMClass=naica

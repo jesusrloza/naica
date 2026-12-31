@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<linearGradient id="a" x2="0" y2="1"><stop stop-color="#2c5f93"/><stop offset="1" stop-color="#0e1b2a"/></linearGradient>
+<linearGradient id="b" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".6"/><stop offset=".5" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></linearGradient>
+<path d="M64 4C108 4 124 20 124 64s-16 60-60 60S4 108 4 64 20 4 64 4Z" fill="url(#a)" stroke="url(#b)" stroke-width="2"/>
+<polygon points="64.00,64.00 46.23,39.54 64.00,15.07 81.77,39.54" fill="#ffffff" fill-opacity="1.00" stroke="#1d3d5f" stroke-width="5"/>
+<polygon points="64.00,64.00 81.77,39.54 110.53,48.88 92.76,73.34" fill="#ffffff" fill-opacity="1.00" stroke="#1d3d5f" stroke-width="5"/>
+<polygon points="64.00,64.00 92.76,73.34 92.76,103.58 64.00,94.24" fill="#ffffff" fill-opacity="1.00" stroke="#1d3d5f" stroke-width="5"/>
+<polygon points="64.00,64.00 64.00,94.24 35.24,103.58 35.24,73.34" fill="#ffffff" fill-opacity="1.00" stroke="#1d3d5f" stroke-width="5"/>
+<polygon points="64.00,64.00 35.24,73.34 17.47,48.88 46.23,39.54" fill="#ffffff" fill-opacity="1.00" stroke="#1d3d5f" stroke-width="5"/>
+<polygon points="81.77,39.54 64.00,15.07 92.76,24.42 110.53,48.88" fill="#9ecbe8" fill-opacity="1.00" stroke="#1d3d5f" stroke-width="5"/>
+<polygon points="92.76,73.34 110.53,48.88 110.53,79.12 92.76,103.58" fill="#9ecbe8" fill-opacity="1.00" stroke="#1d3d5f" stroke-width="5"/>
+<polygon points="64.00,94.24 92.76,103.58 64.00,112.93 35.24,103.58" fill="#9ecbe8" fill-opacity="1.00" stroke="#1d3d5f" stroke-width="5"/>
+<polygon points="35.24,73.34 35.24,103.58 17.47,79.12 17.47,48.88" fill="#9ecbe8" fill-opacity="1.00" stroke="#1d3d5f" stroke-width="5"/>
+<polygon points="46.23,39.54 17.47,48.88 35.24,24.42 64.00,15.07" fill="#9ecbe8" fill-opacity="1.00" stroke="#1d3d5f" stroke-width="5"/>
+</svg>
