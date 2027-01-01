@@ -1,6 +1,6 @@
 [package]
 name = "naica"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 description = "476 offline tools for images, PDFs, audio, video, text, data, code, sums and passwords in one native window"
 license = "MIT"

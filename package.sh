@@ -22,6 +22,8 @@ for package in sorted(meta["packages"], key=lambda p: p["name"]):
     folder = pathlib.Path(package["manifest_path"]).parent
     name = f'{package["name"]} {package["version"]} ({package["license"]}) {package["repository"] or ""}'
     files = [f for p in ("", "*/") for w in ("LICEN", "COPYING", "NOTICE", "UNLICENSE") for f in folder.glob(f"{p}{w}*") if f.is_file()]
+    if package["name"] == "epaint_default_fonts":
+        files += (folder / "fonts").glob("*.txt")
     for text in {f.read_text("utf-8", "replace").strip() for f in files} or {"(No license file in the package: see its repository.)"}:
         texts.setdefault(text, []).append(name)
 parts = [pathlib.Path("LICENSE").read_text("utf-8")]
