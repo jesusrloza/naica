@@ -51,12 +51,26 @@ pub struct Plan {
     pub folder: bool,
 }
 
+/// Dónde deja Homebrew los programas, en Apple Silicon y en Intel. El ffmpeg completo tiene carpeta propia.
+#[cfg(target_os = "macos")]
+const HOMEBREW: [&str; 4] =
+    ["/opt/homebrew/opt/ffmpeg-full/bin", "/usr/local/opt/ffmpeg-full/bin", "/opt/homebrew/bin", "/usr/local/bin"];
+
 pub fn command(program: impl AsRef<OsStr>) -> Command {
     #[allow(unused_mut)]
     let mut command = Command::new(program);
     // Sin que se asome una ventana de terminal.
     #[cfg(windows)]
     std::os::windows::process::CommandExt::creation_flags(&mut command, 0x0800_0000);
+    // Una app abierta desde Finder no recibe el PATH de la terminal, y ahí está lo de Homebrew.
+    #[cfg(target_os = "macos")]
+    {
+        let path = std::env::var_os("PATH").unwrap_or_default();
+        let folders = HOMEBREW.iter().map(std::path::PathBuf::from).chain(std::env::split_paths(&path));
+        if let Ok(path) = std::env::join_paths(folders) {
+            command.env("PATH", path);
+        }
+    }
     command
 }
 

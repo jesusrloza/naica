@@ -37,6 +37,8 @@ fn find(names: &[&str]) -> Option<PathBuf> {
         "/Applications/LibreOffice.app/Contents/MacOS",
         r"C:\Program Files\LibreOffice\program",
         "/Library/TeX/texbin",
+        "/opt/homebrew/bin",
+        "/usr/local/bin",
         "/Applications/Google Chrome.app/Contents/MacOS",
         "/Applications/Microsoft Edge.app/Contents/MacOS",
         r"C:\Program Files\Google\Chrome\Application",

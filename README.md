@@ -1,5 +1,6 @@
 # naica
 
+[![Release](https://img.shields.io/github/v/release/jesusrloza/naica)](https://github.com/jesusrloza/naica/releases/latest)
 [![CI](https://github.com/jesusrloza/naica/actions/workflows/ci.yml/badge.svg)](https://github.com/jesusrloza/naica/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/github/license/jesusrloza/naica)](LICENSE)
 [![Written in Rust](https://img.shields.io/badge/Rust-2024_edition-b7410e?logo=rust)](Cargo.toml)
@@ -180,10 +181,35 @@ small jobs in a native window instead.
 
 ## Install
 
-You need a recent version of [Rust](https://rustup.rs) and a C compiler: `sudo apt install build-essential` on Ubuntu,
-`xcode-select --install` on macOS, or the Visual Studio C++ build tools on Windows.
+Download naica for your system. There is nothing else to install, and no account.
 
-**Linux and macOS**
+| System | Download |
+|---|---|
+| **Ubuntu 24.04 or later, Debian 13 or later** | [naica-linux-x64.deb](https://github.com/jesusrloza/naica/releases/latest/download/naica-linux-x64.deb) |
+| **Other Linux** (x64, glibc 2.39 or later) | [naica-linux-x64.tar.gz](https://github.com/jesusrloza/naica/releases/latest/download/naica-linux-x64.tar.gz) |
+| **Windows** (x64) | [naica-windows-x64.zip](https://github.com/jesusrloza/naica/releases/latest/download/naica-windows-x64.zip) |
+| **macOS** (Apple Silicon) | [naica-macos-arm64.zip](https://github.com/jesusrloza/naica/releases/latest/download/naica-macos-arm64.zip) |
+
+**Ubuntu and Debian.** In the folder with the download, run `sudo apt install ./naica-linux-x64.deb`. Then look for naica
+in your applications. To remove it, run `sudo apt remove naica`.
+
+**Other Linux.** Run `mkdir -p ~/.local && tar xzf naica-linux-x64.tar.gz -C ~/.local --strip-components=1`. If naica does
+not appear in your applications, log out and back in.
+
+**Windows.** Right-click the ZIP, choose **Extract All** and open `naica.exe`. The first time, Windows may say that it
+protected your PC: choose **More info** and then **Run anyway**.
+
+**macOS.** Open the ZIP and move naica to Applications. The first time, macOS will not open it: go to **System Settings →
+Privacy & Security** and choose **Open Anyway**.
+
+Windows and macOS show those warnings because naica is not signed with a paid certificate. If you prefer, build it
+yourself. To update, download the new version and repeat the steps. [All versions](https://github.com/jesusrloza/naica/releases).
+
+### Build it yourself
+
+This also works on a Mac with Intel. You need a recent version of [Rust](https://rustup.rs) and a C compiler:
+`sudo apt install build-essential` on Ubuntu, `xcode-select --install` on macOS, or the Visual Studio C++ build tools on
+Windows.
 
 ```bash
 git clone https://github.com/jesusrloza/naica
@@ -191,13 +217,7 @@ cd naica
 ./install.sh
 ```
 
-**Windows**, in PowerShell
-
-```powershell
-git clone https://github.com/jesusrloza/naica
-cd naica
-powershell -ExecutionPolicy Bypass -File install.ps1
-```
+On Windows, the last line is `powershell -ExecutionPolicy Bypass -File install.ps1`.
 
 On Linux and Windows, naica appears among your applications. On macOS, run `naica` in a terminal. To update, run `git pull`
 and then the installer again. To remove it, with its settings, run `uninstall.sh` or `uninstall.ps1`.

@@ -16,7 +16,7 @@ on:
         description: Which system to test
         type: choice
         default: all
-        options: [all, ubuntu-latest, windows-latest, macos-latest]
+        options: [all, ubuntu-24.04, windows-latest, macos-latest]
 permissions:
   contents: read
 concurrency:
@@ -27,7 +27,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ inputs.system && inputs.system != 'all' && fromJSON(format('["{0}"]', inputs.system)) || fromJSON((github.event_name == 'workflow_dispatch' || github.ref_type == 'tag') && '["ubuntu-latest", "windows-latest", "macos-latest"]' || '["ubuntu-latest"]') }}
+        # ubuntu-24.04 y no latest: lo compilado en un Ubuntu no abre en los anteriores.
+        os: ${{ inputs.system && inputs.system != 'all' && fromJSON(format('["{0}"]', inputs.system)) || fromJSON((github.event_name == 'workflow_dispatch' || github.ref_type == 'tag') && '["ubuntu-24.04", "windows-latest", "macos-latest"]' || '["ubuntu-24.04"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
@@ -49,8 +50,8 @@ jobs:
         # El paquete ffmpeg de Chocolatey es el reducido: no sabe crear AV1.
         run: choco install ffmpeg-full -y --no-progress
       - if: runner.os == 'macOS'
-        # El ffmpeg normal de Homebrew no sabe crear OGG.
-        run: brew install ffmpeg-full && echo "$(brew --prefix ffmpeg-full)/bin" >> "$GITHUB_PATH"
+        # El ffmpeg normal de Homebrew no sabe crear OGG. Este no queda en el PATH: naica tiene que encontrarlo.
+        run: brew install ffmpeg-full
       # Optimizadas: sin optimizar, dibujar el fondo tarda más de un minuto. Y el instalador aprovecha lo compilado.
       - run: cargo test --locked --release
       # El programa de verdad: que la ventana se abra y siga abierta.
@@ -73,3 +74,42 @@ jobs:
           test -x ~/.cargo/bin/naica
           ./uninstall.sh
           test ! -e ~/.cargo/bin/naica
+      # Lo que se descarga de cada versión, probado como lo usaría alguien.
+      - if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
+        shell: bash
+        run: ./package.sh
+      - if: runner.os == 'Linux' && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag')
+        run: |
+          sudo apt-get install -yq ./dist/naica-linux-x64.deb
+          code=0; timeout 20 xvfb-run -a /usr/bin/naica || code=$?
+          test $code = 124
+      - if: runner.os == 'macOS' && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag')
+        run: |
+          ditto -x -k dist/naica-macos-arm64.zip /tmp/app
+          codesign --verify --strict /tmp/app/naica.app
+          open /tmp/app/naica.app
+          sleep 15
+          pgrep -fl /tmp/app/naica.app
+      - if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ runner.os }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+  publish:
+    if: github.ref_type == 'tag'
+    needs: test
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "naica ${GITHUB_REF_NAME#v}" --generate-notes dist/*
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
